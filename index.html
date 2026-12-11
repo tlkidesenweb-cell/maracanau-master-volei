@@ -1628,15 +1628,22 @@ function deleteRowById_(sheet, id) {
   }
 }
 
-function jsonOut_(payload) {
-  return ContentService.createTextOutput(JSON.stringify(payload))
+function jsonOut_(payload, callback) {
+  var raw = JSON.stringify(payload);
+  if (callback && /^[a-zA-Z0-9_$.]+$/.test(String(callback))) {
+    return ContentService.createTextOutput(callback + "(" + raw + ");")
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(raw)
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-// LEITURA PÚBLICA DO PORTAL (VITRINE: EVENTOS, FOTOS/VÍDEOS, TREINADOR, PATROCINADORES, MATERIAIS, PIX)
+// LEITURA PÚBLICA DO PORTAL (SUPORTA JSON E JSONP SEM BLOQUEIO CORS)
 function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var action = (e && e.parameter && e.parameter.action) ? e.parameter.action : "public";
+  var params = (e && e.parameter) ? e.parameter : {};
+  var action = params.action ? params.action : "public";
+  var callback = params.callback ? params.callback : "";
 
   if (action === "public") {
     var coachList = readSheetObjects_(ss, "Treinador");
@@ -1649,9 +1656,9 @@ function doGet(e) {
       materials: readSheetObjects_(ss, "Materiais"),
       coach: coachList.length ? coachList[0] : null,
       pix: pixList.length ? pixList[0] : null
-    });
+    }, callback);
   }
-  return jsonOut_({ ok: false, error: "Ação inválida" });
+  return jsonOut_({ ok: false, error: "Ação inválida" }, callback);
 }
 
 // GRAVAÇÃO E CONSULTA AUTENTICADA (CADASTRO ATLETAS, COMPROVANTES E PAINEL DIRETORIA)
@@ -2727,12 +2734,42 @@ function doPost(e) {
       });
     }
 
+    function fetchPublicJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__mmPublicCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Timeout na leitura em nuvem'));
+        }, 12000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(payload) {
+          cleanup();
+          resolve(payload);
+        };
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error('Falha ao carregar script JSONP'));
+        };
+
+        const sep = url.indexOf('?') >= 0 ? '&' : '?';
+        script.src = url + sep + 'action=public&callback=' + encodeURIComponent(cbName);
+        document.head.appendChild(script);
+      });
+    }
+
     async function loadPublicDataFromCloud() {
       const url = getCloudUrl();
       if (!url) return;
       try {
-        const res = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'action=public');
-        const data = await res.json();
+        const data = await fetchPublicJsonp(url);
         if (!data || !data.ok) return;
 
         if (Array.isArray(data.events) && data.events.length > 0) {
@@ -2766,6 +2803,7 @@ function doPost(e) {
           saveAll();
           applyPixConfigUI();
         }
+        console.info('Sincronização em nuvem concluída com sucesso.');
       } catch (err) {
         console.warn('Modo offline / cache local ativo:', err);
       }
