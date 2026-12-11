@@ -4563,41 +4563,6 @@ function doPost(e) {
       renderEventsUI();
     }
 
-    
-    function openEventDetailsModal(eventId) {
-      const ev = loadEventsData().find(item => item.id === eventId);
-      if (!ev) return;
-      const isPaid = ev.financeMode === 'Pago';
-      document.getElementById('edModalBadges').textContent = `${ev.type} • ${ev.financeMode || 'Solidário'}`;
-      document.getElementById('edModalTitle').textContent = ev.title || '';
-      document.getElementById('edModalBanner').src = ev.bannerUrl || EXACT_TEAM_LOGO;
-      document.getElementById('edModalDateTime').textContent = `${formatEventDateBR(ev.date)}${ev.time ? ' • ' + ev.time : ''}`;
-      document.getElementById('edModalFeeLabel').textContent = getEventFeeLabelText(ev.type, ev.financeMode || 'Solidário');
-      document.getElementById('edModalFeeValue').textContent = isPaid ? (ev.feeValue || 'A consultar') : 'Solidário';
-      document.getElementById('edModalLocation').textContent = ev.location || 'Maracanaú – CE';
-
-      const descBox = document.getElementById('edModalDescBox');
-      descBox.textContent = ev.description || 'Sem descrição adicional cadastrada.';
-
-      const obsBox = document.getElementById('edModalObsBox');
-      if (ev.observations) {
-        obsBox.innerHTML = `<strong class="font-extrabold uppercase text-[11px] text-cyanbrand-600 block mb-1">Observações</strong>${ev.observations}`;
-        obsBox.classList.remove('hidden');
-      } else {
-        obsBox.classList.add('hidden');
-      }
-
-      document.getElementById('edModalMapsLink').href = buildMapsHref(ev);
-      document.getElementById('edModalWaBtn').onclick = () => shareEventToWhatsapp(ev.id);
-      document.getElementById('edModalIgBtn').onclick = () => shareEventToInstagram(ev.id);
-      document.getElementById('eventDetailsModal').classList.remove('hidden');
-    }
-
-    function closeEventDetailsModal() {
-      const modal = document.getElementById('eventDetailsModal');
-      if (modal) modal.classList.add('hidden');
-    }
-
     document.addEventListener('DOMContentLoaded', () => {
       toggleEventFeeLabels();
       renderEventsUI();
