@@ -2159,10 +2159,21 @@ function doPost(e) {
     }
 
     function safeSave(key, value) {
+      const serialized = JSON.stringify(value);
       try {
-        localStorage.setItem(key, JSON.stringify(value));
+        localStorage.setItem(key, serialized);
       } catch (e) {
-        console.warn('Storage warning:', e);
+        try {
+          if (Array.isArray(value) && value.length > 1) {
+            localStorage.setItem(key, JSON.stringify(value.slice(0, Math.ceil(value.length / 2))));
+          } else {
+            localStorage.removeItem('mm_master_photos_v4');
+            localStorage.removeItem('mm_master_materials_v4');
+            localStorage.setItem(key, serialized);
+          }
+        } catch (e2) {
+          console.warn('Limite de armazenamento local atingido:', e2);
+        }
       }
     }
 
@@ -3646,10 +3657,11 @@ function doPost(e) {
         return;
       }
 
+      const effectiveInHero = (mediaType === 'video' && !editId && document.getElementById('photoInHeroInput').checked) ? false : inHero;
       if (editId) {
         photos = photos.map(p => p.id === editId ? { ...p, mediaType, title, category, description, url: finalUrl, inHero } : p);
       } else {
-        photos.unshift({ id: 'ph-' + Date.now(), mediaType, title, category, description, url: finalUrl, inHero });
+        photos.unshift({ id: 'ph-' + Date.now(), mediaType, title, category, description, url: finalUrl, inHero: effectiveInHero });
       }
 
       saveAll();
