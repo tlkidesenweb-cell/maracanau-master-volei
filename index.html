@@ -2680,14 +2680,14 @@ function doPost(e) {
       const ev = loadEventsData().find(item => item.id === eventId);
       if (!ev) return;
       const waDigits = (integrationConfig.whatsapp || '5585999990000').replace(/\D/g, '') || '5585999990000';
-      const msg = `Olá, Maracanaú Master Vôlei! Tenho interesse/dúvida sobre o evento:\n*${ev.title}* (${ev.type} - ${ev.financeMode || 'Solidário'})\nData: ${formatEventDateBR(ev.date)}${ev.time ? ' às ' + ev.time : ''}\nLocal: ${ev.location || 'Maracanaú – CE'}`;
+      const msg = `Olá, Maracanaú Master Vôlei! Tenho interesse/dúvida sobre o evento:\n*${ev.title}* (${ev.type} - ${ev.financeMode || 'Solidário'})\nData: ${formatEventDateBR(ev.date)} • ${formatEventTimeBR(ev.time)}\nLocal: ${ev.location || 'Maracanaú – CE'}`;
       window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     }
 
     function shareEventToInstagram(eventId) {
       const ev = loadEventsData().find(item => item.id === eventId);
       if (!ev) return;
-      const msg = `Olá, Maracanaú Master Vôlei! Tenho interesse/dúvida sobre o evento: ${ev.title} (${ev.type}) - Data: ${formatEventDateBR(ev.date)}${ev.time ? ' às ' + ev.time : ''} - Local: ${ev.location || 'Maracanaú – CE'}.`;
+      const msg = `Olá, Maracanaú Master Vôlei! Tenho interesse/dúvida sobre o evento: ${ev.title} (${ev.type}) - Data: ${formatEventDateBR(ev.date)} às ${formatEventTimeBR(ev.time)} - Local: ${ev.location || 'Maracanaú – CE'}.`;
       if (navigator.clipboard) {
         navigator.clipboard.writeText(msg).catch(() => {});
       }
@@ -4337,14 +4337,20 @@ function doPost(e) {
     function formatEventTimeBR(rawTime) {
       if (!rawTime) return 'A confirmar';
       const str = String(rawTime).trim();
-      const hmMatch = str.match(/(?:^|[T\s])(\d{2}:\d{2})(?::\d{2})?/);
-      if (hmMatch && !str.includes('1899-12-30')) return hmMatch[1];
+      if (!str) return 'A confirmar';
+      const directHM = str.match(/^(\d{1,2}:\d{2})(?::\d{2})?$/);
+      if (directHM) {
+        const parts = directHM[1].split(':');
+        return `${String(parts[0]).padStart(2, '0')}:${parts[1]}`;
+      }
       const parsed = new Date(str);
       if (!isNaN(parsed.getTime())) {
         const hh = String(parsed.getHours()).padStart(2, '0');
         const mm = String(parsed.getMinutes()).padStart(2, '0');
         return `${hh}:${mm}`;
       }
+      const hmMatch = str.match(/(?:^|[T\s])(\d{2}:\d{2})(?::\d{2})?/);
+      if (hmMatch) return hmMatch[1];
       return str;
     }
 
@@ -4390,7 +4396,7 @@ function doPost(e) {
                         <span class="px-2.5 py-0.5 rounded-full bg-sapphire-100 text-sapphire-900 text-[10px] font-extrabold uppercase">${ev.type}</span>
                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${modeBadge}">${ev.financeMode || 'Solidário'}</span>
                       </div>
-                      <span class="text-[11px] font-extrabold text-sapphire-900">${formatEventDateBR(ev.date)}${ev.time ? ' • ' + ev.time : ''}</span>
+                      <span class="text-[11px] font-extrabold text-sapphire-900">${formatEventDateBR(ev.date)} • ${formatEventTimeBR(ev.time)}</span>
                     </div>
 
                     <h3 class="font-display text-2xl font-extrabold uppercase text-sapphire-950 leading-tight">${ev.title}</h3>
