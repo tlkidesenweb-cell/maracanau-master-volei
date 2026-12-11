@@ -1307,7 +1307,7 @@
 
             <div id="imageUploadFields">
               <label class="block text-xs font-bold text-ink-700 mb-1">Selecionar Foto (JPG, PNG, WEBP) *</label>
-              <input type="file" id="photoFileInput" accept="image/*" onchange="previewGalleryUpload(this)" class="w-full text-xs text-ink-700 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-trophy-400 file:text-sapphire-950 file:font-extrabold cursor-pointer" />
+              <input type="file" id="photoFileInput" accept="image/*" multiple onchange="previewGalleryUpload(this)" class="w-full text-xs text-ink-700 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-trophy-400 file:text-sapphire-950 file:font-extrabold cursor-pointer" />
             </div>
 
             <div id="videoUploadFields" class="hidden space-y-2">
@@ -1318,8 +1318,9 @@
             <div>
               <label class="block text-xs font-bold text-ink-700 mb-1">Ou Link / Caminho Direto (URL YouTube, MP4 ou JPG)</label>
               <input type="text" id="photoUrlInput" placeholder="Ex.: https://www.youtube.com/watch?v=... ou ./assets/img/foto.jpg" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono" />
-              <div id="photoPreviewBox" class="hidden mt-3 p-2.5 rounded-xl bg-slate-50 border border-dashed border-cyanbrand-600/50 flex flex-col items-center">
+              <div id="photoPreviewBox" class="hidden mt-3 p-2.5 rounded-xl bg-slate-50 border border-dashed border-cyanbrand-600/50 flex flex-col items-center gap-2">
                 <img id="photoPreviewImg" alt="Prévia" class="max-h-28 object-contain rounded-lg" />
+                <div id="photoMultiPreviewGrid" class="hidden w-full grid grid-cols-5 gap-1.5 pt-1"></div>
               </div>
             </div>
 
@@ -1935,6 +1936,7 @@ function doPost(e) {
     let currentDirectorUser = null;
     let pendingSponsorLogoData = null;
     let pendingGalleryMediaData = null;
+    let pendingGalleryBatchData = [];
     let pendingCoachPhotoData = null;
     let currentGalleryFilter = 'Todas';
     let heroSlideIndex = 0;
@@ -2376,7 +2378,7 @@ function doPost(e) {
 
       if (!logoWrap) return;
       logoWrap.innerHTML = sp.logo
-        ? `<img src="${sp.logo}" alt="${sp.nome}" class="max-h-full max-w-full object-contain slide-fade" />`
+        ? `<img src="${sp.logo}" alt="${sp.nome}" class="max-h-full max-w-full object-contain slide-fade" / onerror="this.onerror=null; this.style.display='none';">`
         : `<span class="font-display text-lg font-extrabold uppercase text-sapphire-900 text-center leading-tight">${sp.nome}</span>`;
 
       tierEl.textContent = sp.tier;
@@ -2898,7 +2900,7 @@ function doPost(e) {
                 Patrocinador Master Oficial
               </span>
               ${sp.logo
-                ? `<img src="${sp.logo}" alt="${sp.nome}" class="max-h-28 sm:max-h-32 w-auto object-contain" />`
+                ? `<img src="${sp.logo}" alt="${sp.nome}" class="max-h-28 sm:max-h-32 w-auto object-contain" / onerror="this.onerror=null; this.style.display='none';">`
                 : `<div class="px-6 py-4 rounded-2xl bg-sapphire-50 border border-sapphire-100 font-display text-3xl font-extrabold uppercase text-sapphire-900 text-center">${sp.nome}</div>`
               }
             </div>
@@ -2945,7 +2947,7 @@ function doPost(e) {
               </span>
               <div class="mt-4 mb-3 flex items-center justify-center h-20">
                 ${sp.logo
-                  ? `<img src="${sp.logo}" alt="${sp.nome}" class="max-h-20 max-w-full object-contain rounded-lg" />`
+                  ? `<img src="${sp.logo}" alt="${sp.nome}" class="max-h-20 max-w-full object-contain rounded-lg" / onerror="this.onerror=null; this.style.display='none';">`
                   : `<div class="px-4 py-2.5 rounded-xl bg-sapphire-50 border border-sapphire-100 font-display text-2xl font-extrabold uppercase tracking-wide text-sapphire-900">${sp.nome}</div>`
                 }
               </div>
@@ -3574,13 +3576,48 @@ function doPost(e) {
     }
 
     function previewGalleryUpload(input) {
-      if (input.files && input.files[0]) {
-        compressImageFile(input.files[0], 1100, dataUrl => {
+      const files = input.files ? Array.from(input.files) : [];
+      const box = document.getElementById('photoPreviewBox');
+      const mainImg = document.getElementById('photoPreviewImg');
+      const grid = document.getElementById('photoMultiPreviewGrid');
+      pendingGalleryBatchData = [];
+      pendingGalleryMediaData = null;
+
+      if (!files.length) return;
+
+      if (files.length === 1) {
+        if (grid) { grid.classList.add('hidden'); grid.innerHTML = ''; }
+        compressImageFile(files[0], 1100, dataUrl => {
           pendingGalleryMediaData = dataUrl;
-          document.getElementById('photoPreviewImg').src = dataUrl;
-          document.getElementById('photoPreviewBox').classList.remove('hidden');
+          mainImg.classList.remove('hidden');
+          mainImg.src = dataUrl;
+          box.classList.remove('hidden');
         });
+        return;
       }
+
+      mainImg.classList.add('hidden');
+      if (grid) {
+        grid.classList.remove('hidden');
+        grid.innerHTML = '';
+      }
+      box.classList.remove('hidden');
+
+      files.forEach((file, idx) => {
+        compressImageFile(file, 950, dataUrl => {
+          pendingGalleryBatchData.push({
+            dataUrl,
+            name: file.name || ('foto_' + (idx + 1) + '.jpg')
+          });
+          if (grid) {
+            const thumb = document.createElement('img');
+            thumb.src = dataUrl;
+            thumb.alt = file.name || ('Foto ' + (idx + 1));
+            thumb.className = 'w-full h-12 object-cover rounded border border-slate-200';
+            grid.appendChild(thumb);
+          }
+        });
+      });
     }
 
     function previewVideoUpload(input) {
@@ -3639,7 +3676,11 @@ function doPost(e) {
       document.getElementById('savePhotoBtn').textContent = 'Salvar na Galeria e Home';
       document.getElementById('cancelEditPhotoBtn').classList.add('hidden');
       document.getElementById('photoPreviewBox').classList.add('hidden');
+      document.getElementById('photoPreviewImg').classList.remove('hidden');
+      const mGrid = document.getElementById('photoMultiPreviewGrid');
+      if (mGrid) { mGrid.classList.add('hidden'); mGrid.innerHTML = ''; }
       pendingGalleryMediaData = null;
+      pendingGalleryBatchData = [];
     }
 
     function savePhotoEntry() {
@@ -3651,7 +3692,32 @@ function doPost(e) {
       const urlTyped = document.getElementById('photoUrlInput').value.trim();
       const inHero = document.getElementById('photoInHeroInput').checked;
 
-      const finalUrl = pendingGalleryMediaData || urlTyped;
+      if (mediaType === 'image' && !editId && pendingGalleryBatchData.length > 1) {
+        if (!title) {
+          alert('Informe o título base para as fotos selecionadas.');
+          return;
+        }
+        const createdBatch = pendingGalleryBatchData.map((item, idx) => ({
+          id: 'ph-' + Date.now() + '-' + (idx + 1),
+          mediaType: 'image',
+          title: `${title} (${idx + 1}/${pendingGalleryBatchData.length})`,
+          category,
+          description,
+          url: item.dataUrl,
+          fileName: item.name,
+          inHero
+        }));
+        photos = [...createdBatch.slice().reverse(), ...photos];
+        saveAll();
+        createdBatch.forEach(ph => syncAdminChange('photos', 'upsert', ph));
+        renderHeroSlide();
+        renderPublicGallery();
+        renderAdminPhotos();
+        resetPhotoForm();
+        return;
+      }
+
+      const finalUrl = pendingGalleryMediaData || (pendingGalleryBatchData[0] && pendingGalleryBatchData[0].dataUrl) || urlTyped;
       if (!title || !finalUrl) {
         alert('Informe o título e selecione um arquivo ou cole um link.');
         return;
@@ -4266,7 +4332,7 @@ function doPost(e) {
               <div onclick="openEventDetailsModal('${ev.id}')" title="Clique para ver todos os detalhes do evento" class="elevated-card rounded-2xl overflow-hidden flex flex-col justify-between cursor-pointer">
                 <div>
                   <div class="bg-sapphire-950 border-b border-slate-200 p-2 flex items-center justify-center">
-                    <img src="${bannerSrc}" alt="Banner ${ev.title}" class="w-full max-h-64 object-contain rounded-xl" />
+                    <img src="${bannerSrc}" alt="Banner ${ev.title}" class="w-full max-h-64 object-contain rounded-xl" / onerror="this.onerror=null; this.src=EXACT_TEAM_LOGO;">
                   </div>
                   <div class="p-5 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-1.5">
