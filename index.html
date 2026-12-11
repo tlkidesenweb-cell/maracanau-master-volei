@@ -2050,9 +2050,9 @@ function doPost(e) {
     ];
 
     const DEFAULT_COACH = {
-      name: 'Prof. [Nome do Treinador]',
+      name: 'Treinador Henrique',
       role: 'Treinador Principal • Maracanaú Master Vôlei Masculino',
-      photo: EXACT_TEAM_LOGO,
+      photo: './assets/foto_treino_treinador_henrique.png',
       bio: 'Profissional dedicado ao desenvolvimento técnico, tático e físico do voleibol masculino master em Maracanaú – Ceará. Atua na preparação das categorias 40+, 45+ e 50+ com foco em desempenho competitivo, prevenção de lesões e fortalecimento do espírito de equipe.',
       history: [
         'Experiência na formação e condução de equipes masculinas de voleibol em Maracanaú e Região Metropolitana de Fortaleza.',
@@ -2068,31 +2068,49 @@ function doPost(e) {
 
     const DEFAULT_PHOTOS = [
       {
-        id: 'ph-1',
+        id: 'ph-geral-time',
         mediaType: 'image',
-        title: 'Identidade Oficial Maracanaú Master',
-        category: 'Campeonatos',
-        description: 'Categorias 40+, 45+ e 50+ representando Maracanaú – Ceará dentro e fora das quadras.',
-        url: EXACT_TEAM_LOGO,
-        inHero: true
-      },
-      {
-        id: 'ph-2',
-        mediaType: 'image',
-        title: 'Preparação Técnica & Treinos Master',
+        title: 'Elenco Reunido – Geral do Time no Ginásio',
         category: 'Treinos & Rachas',
-        description: 'Compromisso, aquecimento articular e evolução tática nos ginásios de Maracanaú.',
-        url: EXACT_TEAM_LOGO,
+        description: 'Atletas das categorias Master 40+, 45+ e 50+ reunidos em quadra em Maracanaú – CE.',
+        url: './assets/foto_geral_time_ginasio.png',
         inHero: true
       },
       {
-        id: 'ph-3',
+        id: 'ph-treinador-henrique',
         mediaType: 'image',
-        title: 'Parceria Oficial – Antero Consultoria',
-        category: 'Confraternização',
-        description: 'Patrocinador Master apoiando a estrutura e governança do voleibol masculino master.',
-        url: EXACT_ANTERO_LOGO,
+        title: 'Orientação em Quadra – Treinador Henrique',
+        category: 'Treinos & Rachas',
+        description: 'Treinador Henrique orientando o elenco durante treino coletivo no ginásio.',
+        url: './assets/foto_treino_treinador_henrique.png',
         inHero: true
+      },
+      {
+        id: 'ph-quadra-maracanau',
+        mediaType: 'image',
+        title: 'Preparação e Posicionamento em Quadra',
+        category: 'Campeonatos',
+        description: 'Concentração, disciplina tática e união do Maracanaú Master Vôlei Masculino.',
+        url: './assets/foto_treino_quadra_maracanau.png',
+        inHero: true
+      },
+      {
+        id: 'ph-video-cadastro',
+        mediaType: 'video',
+        title: 'Como Fazer Seu Cadastro Como Atleta',
+        category: 'Vídeos',
+        description: 'Tutorial passo a passo para preencher a inscrição, aceitar o Código de Ética e a LGPD e gerar seu protocolo.',
+        url: './assets/Como_fazer_seu_cadastro_como_atleta.mp4',
+        inHero: true
+      },
+      {
+        id: 'ph-banner-1x4',
+        mediaType: 'image',
+        title: '1º Torneio Solidário 4x4 – 19/12/2026',
+        category: 'Campeonatos',
+        description: 'Ginásio Coberto Zacarias Gonçalves de Moura (Luzardo Viana – Maracanaú) às 14:00.',
+        url: './assets/banner_1_torneio_solidario_4x4.png',
+        inHero: false
       }
     ];
 
@@ -2190,33 +2208,34 @@ function doPost(e) {
 
     const DEFAULT_MATERIALS = [
       {
-        id: 'mat-1',
-        titulo: 'Código de Ética, LGPD e Termo de Adesão (Editável)',
+        id: 'mat-etica-pdf',
+        titulo: 'Código de Ética, LGPD e Termo de Adesão (Atualizado)',
         categoria: 'Regulamento & LGPD',
-        descricao: 'Documento oficial em papel timbrado com a logomarca da equipe, tabela de penalidades disciplinares e ficha editável para assinatura.',
-        formato: 'DOCX / WORD',
+        descricao: 'Documento institucional completo de governança esportiva, conduta disciplinar, LGPD (Lei nº 13.709/2018), penalidades e termo de adesão.',
+        formato: 'PDF',
         data: 'Atualizado • 2026',
-        fileData: './docs/Codigo_Etica_e_Termo_Adesao_Maracanau_Master_Volei.docx',
-        fileName: 'Codigo_Etica_e_Termo_Adesao_Maracanau_Master_Volei.docx'
+        fileData: './assets/Codigo_Etica_e_Termo_Adesao_Maracanau_Master_Volei_atualizado.pdf',
+        fileName: 'Codigo_Etica_e_Termo_Adesao_Maracanau_Master_Volei_atualizado.pdf'
       },
       {
-        id: 'mat-midia-kit',
-        titulo: 'Mídia Kit Oficial & Cotas de Patrocínio (Editável)',
+        id: 'mat-midia-kit-pdf',
+        titulo: 'Mídia Kit & Projeto Oficial de Patrocínio (2026/2027)',
         categoria: 'Patrocínios & Parcerias',
-        descricao: 'Apresentação comercial timbrada com histórico institucional, cotas Master, Ouro e Apoiador Oficial e ficha de adesão.',
-        formato: 'DOCX / WORD',
+        descricao: 'Projeto oficial de patrocínio para as categorias 40+, 45+ e 50+ com cotas Master, Ouro e Apoiador, contrapartidas e termo de intenção.',
+        formato: 'PDF',
         data: 'Temporada 2026/2027',
-        fileData: './docs/Midia_Kit_e_Cotas_Patrocinio_Maracanau_Master.docx',
-        fileName: 'Midia_Kit_e_Cotas_Patrocinio_Maracanau_Master.docx'
+        fileData: './assets/Midia_Kit_e_Projeto_de_Patrocinio_Maracanau_Master_2026_2027.pdf',
+        fileName: 'Midia_Kit_e_Projeto_de_Patrocinio_Maracanau_Master_2026_2027.pdf'
       },
       {
-        id: 'mat-2',
-        titulo: 'Calendário de Treinos, Rachas e Torneios Master',
-        categoria: 'Calendário & Jogos',
-        descricao: 'Cronograma mensal de atividades nos ginásios de Maracanaú, horários de aquecimento e datas de competições municipais, estaduais e nacionais.',
-        formato: 'PDF / TXT',
-        data: 'Temporada 2026/2027',
-        type: 'calendar_doc'
+        id: 'mat-video-tutorial',
+        titulo: 'Vídeo Tutorial: Como Fazer Seu Cadastro Como Atleta',
+        categoria: 'Regulamento & LGPD',
+        descricao: 'Guia rápido em vídeo demonstrando o preenchimento do cadastro de atleta, aceite da LGPD e do Código de Ética e geração do protocolo.',
+        formato: 'MP4 / VÍDEO',
+        data: 'Atualizado • 2026',
+        fileData: './assets/Como_fazer_seu_cadastro_como_atleta.mp4',
+        fileName: 'Como_fazer_seu_cadastro_como_atleta.mp4'
       }
     ];
 
@@ -2266,6 +2285,7 @@ function doPost(e) {
       contactEmail: 'contato.maracanaumaster@gmail.com',
       webhookUrl: ''
     });
+    ensureInitialMediaAssetsLoaded();
     if (!integrationConfig.contactEmail) {
       integrationConfig.contactEmail = 'contato.maracanaumaster@gmail.com';
     }
@@ -2890,6 +2910,47 @@ function doPost(e) {
           saveAll();
           applyPixConfigUI();
         }
+
+    function ensureInitialMediaAssetsLoaded() {
+      const hasTorneio = Array.isArray(photos) && photos.some(p => p.id === 'ph-banner-1x4');
+      if (!hasTorneio && Array.isArray(photos)) {
+        photos.push({
+          id: 'ph-banner-1x4',
+          mediaType: 'image',
+          title: '1º Torneio Solidário 4x4 – 19/12/2026',
+          category: 'Campeonatos',
+          description: 'Ginásio Coberto Zacarias Gonçalves de Moura (Luzardo Viana – Maracanaú) às 14:00.',
+          url: './assets/banner_1_torneio_solidario_4x4.png',
+          inHero: false
+        });
+      }
+      const hasTutorialVideo = Array.isArray(photos) && photos.some(p => p.id === 'ph-video-cadastro');
+      if (!hasTutorialVideo && Array.isArray(photos)) {
+        photos.unshift({
+          id: 'ph-video-cadastro',
+          mediaType: 'video',
+          title: 'Como Fazer Seu Cadastro Como Atleta',
+          category: 'Vídeos',
+          description: 'Tutorial passo a passo para preencher a inscrição, aceitar o Código de Ética e a LGPD e gerar seu protocolo.',
+          url: './assets/Como_fazer_seu_cadastro_como_atleta.mp4',
+          inHero: true
+        });
+      }
+      if (Array.isArray(materials)) {
+        const existingIds = new Set(materials.map(m => m.id));
+        DEFAULT_MATERIALS.forEach(dm => {
+          if (!existingIds.has(dm.id)) materials.unshift(dm);
+        });
+      }
+      if (coachProfile && (!coachProfile.photo || coachProfile.photo === EXACT_TEAM_LOGO)) {
+        coachProfile.photo = './assets/foto_treino_treinador_henrique.png';
+        if (!coachProfile.name || coachProfile.name.includes('[')) {
+          coachProfile.name = 'Treinador Henrique';
+        }
+      }
+    }
+
+                ensureInitialMediaAssetsLoaded();
         console.info('Sincronização em nuvem concluída com sucesso.');
       } catch (err) {
         console.info('Modo offline / cache local ativo.');
@@ -4325,6 +4386,21 @@ function doPost(e) {
     let currentEventFilter = 'Todos';
     let currentEventBannerDataUrl = '';
     const DEFAULT_EVENTS = [
+      {
+        id: 'ev-torneio-4x4-2026',
+        type: 'Torneio',
+        financeMode: 'Pago',
+        feeLabel: 'Inscrição para Torneio/Copa',
+        feeValue: 'R$ 15,00 por atleta + 1 kg de alimento',
+        title: '1º Torneio Solidário 4x4',
+        date: '2026-12-19',
+        time: '14:00',
+        location: 'Ginásio Coberto Zacarias Gonçalves de Moura – Luzardo Viana – Maracanaú/CE',
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Ginasio+Coberto+Zacarias+Goncalves+de+Moura+Luzardo+Viana+Maracanau+CE',
+        bannerUrl: './assets/banner_1_torneio_solidario_4x4.png',
+        description: '1º Torneio Solidário 4x4 do Maracanaú Master com troféus e medalhas para campeões e vice-campeões.',
+        observations: 'Inscrição: R$ 15,00 por atleta + 1 kg de alimento • Contato: (85) 99814-9058 (Júnior) • Dúvidas: contato.maracanaumaster@gmail.com'
+      },
       {
         id: 'ev-1',
         type: 'Amistoso',
